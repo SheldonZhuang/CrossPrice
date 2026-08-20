@@ -1,0 +1,53 @@
+{
+  "search": {
+    "title": "Global Price Comparison",
+    "subtitle": "Compare prices across Amazon, Walmart, Costco",
+    "placeholder": "Enter product name or link",
+    "destination": "Shipping Destination",
+    "destinationPlaceholder": "e.g., Hong Kong",
+    "button": "Compare Prices",
+    "searching": "Searching..."
+  },
+  "results": {
+    "title": "Comparison Results",
+    "platform": "Platform",
+    "product": "Product",
+    "price": "Price",
+    "shipping": "Shipping",
+    "total": "Total",
+    "delivery": "Delivery",
+    "bestDeal": "Best Deal",
+    "savings": "Savings",
+    "viewProduct": "View Product",
+    "noResults": "No products found"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout",
+    "email": "Email",
+    "password": "Password",
+    "username": "Username",
+    "loginButton": "Login",
+    "registerButton": "Register",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?"
+  },
+  "history": {
+    "title": "Search History",
+    "empty": "No search history",
+    "delete": "Delete",
+    "searchedAt": "Searched at"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "currency": "Currency",
+    "save": "Save"
+  },
+  "nav": {
+    "home": "Home",
+    "history": "History",
+    "settings": "Settings"
+  }
+}
