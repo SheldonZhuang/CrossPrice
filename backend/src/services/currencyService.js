@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { CURRENCY_TO_USD } from '../models/result.js';
 
 /**
  * 货币转换服务
@@ -20,6 +21,10 @@ export class CurrencyService {
    */
   async getRate(from = 'USD', to = 'USD') {
     if (from === to) return 1;
+
+    // 离线汇率表查询（快速降级，不依赖网络）
+    const f = CURRENCY_TO_USD[from], t = CURRENCY_TO_USD[to];
+    if (f && t) return t / f;
 
     const cacheKey = `${from}_${to}`;
     const cached = this.cache.get(cacheKey);
