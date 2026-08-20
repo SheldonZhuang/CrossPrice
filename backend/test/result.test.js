@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { CONFIDENCE, buildResult, computeTotal, CURRENCY_TO_USD } from '../src/models/result.js';
+import { CONFIDENCE, buildResult, computeTotal, toUSD, CURRENCY_TO_USD } from '../src/models/result.js';
 
 test('buildResult 生成默认字段', () => {
   const r = buildResult({ platform: 'Amazon', title: 'Camilia', price: 11.97, currency: 'USD', link: 'https://x' });
@@ -16,7 +16,13 @@ test('computeTotal 换算 USD 并加运费', () => {
   assert.ok(Math.abs(t - 80 / CURRENCY_TO_USD.HKD) < 0.01);
 });
 
-test('computeTotal 未知货币返回 null 置信度', () => {
+test('computeTotal 未知货币返回 null', () => {
   const t = computeTotal({ price: 10, currency: 'XXX', shipping: 0, tax: 0 }, 'USD');
   assert.equal(t, null);
 });
+
+test('toUSD(0, USD) 返回 0', () => {
+  const r = toUSD(0, 'USD');
+  assert.equal(r, 0);
+});
+

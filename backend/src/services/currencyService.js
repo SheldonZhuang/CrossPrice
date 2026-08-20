@@ -22,7 +22,7 @@ export class CurrencyService {
   async getRate(from = 'USD', to = 'USD') {
     if (from === to) return 1;
 
-    // 离线汇率表查询（快速降级，不依赖网络）
+    // 离线表优先：确定性优先于实时性；API 仅用于表外货币
     const f = CURRENCY_TO_USD[from], t = CURRENCY_TO_USD[to];
     if (f && t) return t / f;
 
@@ -66,8 +66,16 @@ export class CurrencyService {
         return cached.rate;
       }
 
-      // 返回默认汇率
-      return this.getDefaultRate(from, to);
+      // 尝试从表中降级查询
+      const f = CURRENCY_TO_USD[from], t = CURRENCY_TO_USD[to];
+      if (f && t) {
+        console.log('⚠️ 使用离线表作为降级方案');
+        return t / f;
+      }
+
+      // 无可用汇率
+      console.warn(`⚠️ 无法获取 ${from} -> ${to} 的汇率，返回 1`);
+      return 1;
     }
   }
 
@@ -119,27 +127,6 @@ export class CurrencyService {
     }
 
     return converted;
-  }
-
-  /**
-   * 获取默认汇率（备用）
-   */
-  getDefaultRate(from, to) {
-    const defaultRates = {
-      'USD_CNY': 7.2,
-      'CNY_USD': 0.14,
-      'USD_EUR': 0.92,
-      'EUR_USD': 1.09,
-      'USD_GBP': 0.79,
-      'GBP_USD': 1.27,
-      'USD_JPY': 149.5,
-      'JPY_USD': 0.0067,
-      'USD_HKD': 7.8,
-      'HKD_USD': 0.13
-    };
-
-    const key = `${from}_${to}`;
-    return defaultRates[key] || 1;
   }
 
   /**

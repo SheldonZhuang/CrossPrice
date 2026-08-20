@@ -10,8 +10,8 @@ export const SUPPORTED_CURRENCIES = Object.keys(CURRENCY_TO_USD);
 
 export function toUSD(amount, currency) {
   const rate = CURRENCY_TO_USD[currency];
-  // 注意：0 是有效值，应该返回 0；仅当 amount 为 null/undefined/NaN 时返回 null
-  if (!rate || amount == null || isNaN(amount)) return null;
+  // 0 是有效值（运费、税费常为0）；仅拒绝 null/undefined/NaN/Infinity/字符串等非有限数字
+  if (!rate || amount == null || !Number.isFinite(amount)) return null;
   return amount / rate;
 }
 
@@ -19,9 +19,9 @@ export function buildResult({ platform, title = '', price = 0, currency = 'USD',
   shipping = 0, tax = 0, link = '', imageUrl = '', shipsToDest = null,
   deliveryToDoor = null, allFeesIncluded = false, confidence = CONFIDENCE.UNKNOWN,
   deliveryDays = null, available = true, extra = {} }) {
-  return { platform, productTitle: title, price, currency, shipping, tax, link,
+  return { ...extra, platform, productTitle: title, price, currency, shipping, tax, link,
     imageUrl, shipsToDest, deliveryToDoor, allFeesIncluded, confidence,
-    deliveryDays, available, ...extra };
+    deliveryDays, available };
 }
 
 // 总费用统一折算为 USD；无法换算时返回 null
