@@ -14,6 +14,11 @@ router.post('/', async (req, res, next) => {
     const data = await compareService.compare(query, destination);
     res.json({ success: true, data });
   } catch (e) { next(e); }
+  finally {
+    // 省内存：比价结束即关闭 Chromium（常驻约 600MB → 空闲 ~120MB）
+    // 下次比价冷启动多花 2-3 秒，云端按内存计费场景下值得
+    closeBrowser().catch(() => {});
+  }
 });
 
 router.get('/history', (req, res) => {
