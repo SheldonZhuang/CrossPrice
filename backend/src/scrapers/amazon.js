@@ -3,15 +3,24 @@ import { PLATFORMS } from '../config/platforms.js';
 import { fetchHtml } from './puppeteerBrowser.js';
 
 // 从搜索结果页 HTML 提取前几个商品（正则解析，便于快照测试）
+// 先按 s-search-result 标记切块，再在块内分别提取，避免跨块串位（N 的标题配 N+1 的价格）
 export function parseAmazonSearchResults(html) {
-  const re = /<div[^>]*data-component-type="s-search-result"[\s\S]*?<h2[^>]*>[\s\S]*?<a[^>]*href="([^"]+)"[\s\S]*?<span[^>]*>([\s\S]*?)<\/span>[\s\S]*?a-offscreen[^>]*>([^<]+)</g;
+  const blocks = String(html).split(/data-component-type="s-search-result"/).slice(1);
   const out = [];
-  let m;
-  while ((m = re.exec(html)) && out.length < 5) {
+  for (const block of blocks) {
+    if (out.length >= 5) break;
+    // 只认含 /dp/ 的商品链接（天然跳过纯 /sspa/ 赞助位）
+    const linkMatch = block.match(/href="([^"]*\/dp\/[^"]*)"/);
+    // 兼容旧结构 h2>a>span 与新结构 a>h2>span（两者标题都在 h2 内的第一个 span）
+    const titleMatch = block.match(/<h2[^>]*>[\s\S]*?<span[^>]*>([\s\S]*?)<\/span>/);
+    const priceMatch = block.match(/a-offscreen[^>]*>([^<]+)</);
+    if (!linkMatch || !titleMatch || !priceMatch) continue;
+    const price = parseFloat(priceMatch[1].replace(/[^0-9.]/g, ''));
+    if (!(price > 0)) continue; // 过滤无价/零价（如 "See options"）
     out.push({
-      link: m[1].split('/ref=')[0],
-      title: m[2].trim(),
-      price: parseFloat((m[3] || '').replace(/[^0-9.]/g, '')) || 0
+      link: linkMatch[1].split('/ref=')[0].replace(/&amp;/g, '&'),
+      title: titleMatch[1].trim(),
+      price
     });
   }
   return out;
@@ -41,7 +50,8 @@ export class AmazonScraper {
     return buildResult({
       platform: 'Amazon', title: best.title, price: best.price, currency: 'USD',
       link, shipsToDest, deliveryToDoor: shipsToDest,
-      allFeesIncluded: shipsToDest, confidence: shipsToDest ? CONFIDENCE.ESTIMATED : CONFIDENCE.EXACT,
+      // 国际直邮的运费/税费未知 → allFeesIncluded 恒为 false
+      allFeesIncluded: false, confidence: shipsToDest ? CONFIDENCE.ESTIMATED : CONFIDENCE.EXACT,
       available: true
     });
   }
