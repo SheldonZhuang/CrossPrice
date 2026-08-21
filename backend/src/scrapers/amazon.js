@@ -1,136 +1,48 @@
-import { BaseScraper } from './base.js';
+import { buildResult, CONFIDENCE } from '../models/result.js';
+import { PLATFORMS } from '../config/platforms.js';
+import { fetchHtml } from './puppeteerBrowser.js';
 
-/**
- * Amazon 爬虫
- * 注意：这是示例实现，实际使用需要处理反爬虫机制
- */
-export class AmazonScraper extends BaseScraper {
-  constructor() {
-    super('Amazon');
-    this.baseUrl = 'https://www.amazon.com';
+// 从搜索结果页 HTML 提取前几个商品（正则解析，便于快照测试）
+export function parseAmazonSearchResults(html) {
+  const re = /<div[^>]*data-component-type="s-search-result"[\s\S]*?<h2[^>]*>[\s\S]*?<a[^>]*href="([^"]+)"[\s\S]*?<span[^>]*>([\s\S]*?)<\/span>[\s\S]*?a-offscreen[^>]*>([^<]+)</g;
+  const out = [];
+  let m;
+  while ((m = re.exec(html)) && out.length < 5) {
+    out.push({
+      link: m[1].split('/ref=')[0],
+      title: m[2].trim(),
+      price: parseFloat((m[3] || '').replace(/[^0-9.]/g, '')) || 0
+    });
   }
+  return out;
+}
 
-  /**
-   * 搜索 Amazon 商品
-   * @param {string} query - 搜索关键词
-   * @param {string} destination - 收货地址
-   * @param {Object} mcpTools - Puppeteer MCP 工具集
-   * @returns {Promise<Object>} 商品数据
-   */
-  async search(query, destination, mcpTools) {
-    try {
-      console.log(`🔍 [Amazon] 开始搜索: ${query}`);
+// 商品页是否可配送到当前选定目的地（不可直邮文案检测）
+export function checkAmazonShipsToDest(html) {
+  return !/cannot be shipped to your selected delivery location|does not ship to/i.test(html);
+}
 
-      // 1. 导航到搜索页面
-      const searchUrl = `${this.baseUrl}/s?k=${encodeURIComponent(query)}`;
-      await mcpTools.navigate({ url: searchUrl });
-
-      // 2. 等待页面加载
-      await this.delay(3000);
-
-      // 3. 提取第一个商品数据
-      const productData = await mcpTools.evaluate({
-        script: `
-          (function() {
-            const firstProduct = document.querySelector('[data-component-type="s-search-result"]');
-            if (!firstProduct) return null;
-
-            // 提取标题
-            const titleEl = firstProduct.querySelector('h2 a span');
-            const title = titleEl ? titleEl.textContent.trim() : '';
-
-            // 提取价格
-            const priceWhole = firstProduct.querySelector('.a-price-whole');
-            const priceFraction = firstProduct.querySelector('.a-price-fraction');
-            const price = priceWhole && priceFraction
-              ? priceWhole.textContent + priceFraction.textContent
-              : '';
-
-            // 提取链接
-            const linkEl = firstProduct.querySelector('h2 a');
-            const link = linkEl ? linkEl.href : '';
-
-            // 提取图片
-            const imgEl = firstProduct.querySelector('img');
-            const imageUrl = imgEl ? imgEl.src : '';
-
-            // 提取评分
-            const ratingEl = firstProduct.querySelector('.a-icon-star-small span');
-            const rating = ratingEl ? ratingEl.textContent : '';
-
-            return {
-              title,
-              price,
-              link,
-              imageUrl,
-              rating
-            };
-          })()
-        `
-      });
-
-      if (!productData || !productData.title) {
-        console.log('⚠️ [Amazon] 未找到商品');
-        return this.formatResult({
-          title: '未找到商品',
-          available: false
-        });
-      }
-
-      // 4. 访问商品详情页检查运费
-      if (productData.link) {
-        await mcpTools.navigate({ url: productData.link });
-        await this.delay(2000);
-
-        // 检查国际运输信息
-        const shippingInfo = await mcpTools.evaluate({
-          script: `
-            (function() {
-              // 查找运费信息
-              const deliveryEl = document.querySelector('#mir-layout-DELIVERY_BLOCK');
-              const shippingText = deliveryEl ? deliveryEl.textContent : '';
-
-              // 检查是否支持国际运输
-              const supportsInternational = shippingText.includes('international') ||
-                                           shippingText.includes('ships to');
-
-              return {
-                shippingText,
-                supportsInternational
-              };
-            })()
-          `
-        });
-
-        console.log(`✅ [Amazon] 找到商品: ${productData.title.substring(0, 50)}...`);
-
-        return this.formatResult({
-          title: productData.title,
-          price: this.normalizePrice(productData.price),
-          currency: 'USD',
-          shipping: shippingInfo.supportsInternational ? 15 : 0, // 预估运费
-          link: productData.link,
-          imageUrl: productData.imageUrl,
-          deliveryDays: '7-14',
-          available: shippingInfo.supportsInternational
-        });
-      }
-
-      return this.formatResult({
-        title: productData.title,
-        price: this.normalizePrice(productData.price),
-        currency: 'USD',
-        link: productData.link,
-        imageUrl: productData.imageUrl
-      });
-
-    } catch (error) {
-      console.error(`❌ [Amazon] 爬取失败: ${error.message}`);
-      return this.formatResult({
-        title: '爬取失败',
-        available: false,
-        error: error.message
-      });
+export class AmazonScraper {
+  async search(query, destination) {
+    const cfg = PLATFORMS.amazon;
+    const { html } = await fetchHtml(cfg.searchUrl(query));
+    const items = parseAmazonSearchResults(html);
+    if (!items.length) {
+      return buildResult({ platform: 'Amazon', available: false, confidence: CONFIDENCE.UNKNOWN });
     }
+
+    const best = items[0];
+    // 搜索结果中的链接通常是相对路径，补全为绝对地址
+    const link = best.link.startsWith('http') ? best.link : cfg.baseUrl + best.link;
+    // 打开商品页判断是否可直邮目的地
+    const detail = await fetchHtml(link);
+    const shipsToDest = checkAmazonShipsToDest(detail.html);
+
+    return buildResult({
+      platform: 'Amazon', title: best.title, price: best.price, currency: 'USD',
+      link, shipsToDest, deliveryToDoor: shipsToDest,
+      allFeesIncluded: shipsToDest, confidence: shipsToDest ? CONFIDENCE.ESTIMATED : CONFIDENCE.EXACT,
+      available: true
+    });
   }
 }
