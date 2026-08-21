@@ -1,16 +1,16 @@
 @echo off
 echo ========================================
-echo   启动 PriceCompare 开发服务器
+echo   启动 CrossPrice 开发服务器
 echo ========================================
 echo.
 
 echo 正在启动后端服务器...
-start "PriceCompare Backend" cmd /k "cd backend && npm run dev"
+start "CrossPrice Backend" cmd /k "cd backend && npm run dev"
 
 timeout /t 3 /nobreak >nul
 
 echo 正在启动前端服务器...
-start "PriceCompare Frontend" cmd /k "cd frontend && npm run dev"
+start "CrossPrice Frontend" cmd /k "cd frontend && npm run dev"
 
 echo.
 echo ========================================

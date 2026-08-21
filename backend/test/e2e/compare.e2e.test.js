@@ -13,9 +13,9 @@ test('E2E: Boiron Camilia 比价含 iHerb/Amazon 真实数据', { timeout: 12000
   // 2 个全自动平台 + 7 个降级平台
   assert.ok(data.results.length >= 8, `结果数 ${data.results.length} 应 >= 8`);
 
-  // 降级平台必须全部在列且带搜索链接
+  // 降级平台必须全部在列且带搜索链接（Amazon 被反爬时也会带 manual 标记，故为 >=）
   const manual = data.results.filter(r => r.manual);
-  assert.equal(manual.length, 7);
+  assert.ok(manual.length >= 7, `降级结果数 ${manual.length} 应 >= 7`);
   manual.forEach(r => assert.ok(r.link.startsWith('http')));
 
   // 至少一个全自动平台拿到真实价格（网络波动时 iHerb/Amazon 可能单个失败）
