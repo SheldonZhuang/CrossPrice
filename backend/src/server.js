@@ -18,11 +18,18 @@ global.memoryStore = {
 
 // 中间件
 app.use(cors({
-  origin: [
-    'http://localhost:5173',
-    'http://localhost:5174',
-    process.env.FRONTEND_URL
-  ].filter(Boolean),
+  origin: (origin, cb) => {
+    const allowed = [
+      'http://localhost:5173',
+      'http://localhost:5174',
+      process.env.FRONTEND_URL
+    ].filter(Boolean);
+    // 无 Origin（curl/健康检查）、白名单内、或任意 *.vercel.app 预览域名均放行
+    if (!origin || allowed.includes(origin) || /\.vercel\.app$/.test(new URL(origin).hostname)) {
+      return cb(null, true);
+    }
+    cb(null, false);
+  },
   credentials: true
 }));
 app.use(express.json());

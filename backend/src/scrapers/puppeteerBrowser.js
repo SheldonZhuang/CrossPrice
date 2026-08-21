@@ -8,7 +8,14 @@ const ARGS = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usa
 
 export function getBrowser() {
   if (!browserPromise) {
-    browserPromise = puppeteer.launch({ headless: true, args: ARGS });
+    browserPromise = puppeteer.launch({
+      headless: true,
+      args: ARGS,
+      // Docker/Railway 环境使用系统 Chromium
+      ...(process.env.PUPPETEER_EXECUTABLE_PATH
+        ? { executablePath: process.env.PUPPETEER_EXECUTABLE_PATH }
+        : {})
+    });
     // 浏览器崩溃/断开后清空单例；启动失败也不缓存失败 Promise，下次可重试
     // 仅当仍是当前单例时才清空，避免旧实例的事件误清新实例
     const p = browserPromise;
