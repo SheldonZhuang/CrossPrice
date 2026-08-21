@@ -1,5 +1,7 @@
 # CrossPrice — 全球商品比价工具 / Global Price Comparison Tool
 
+> GitHub: https://github.com/SheldonZhuang/CrossPrice
+
 [中文](#中文) | [English](#english)
 
 ---
