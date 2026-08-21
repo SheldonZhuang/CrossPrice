@@ -34,9 +34,19 @@ export function checkAmazonShipsToDest(html) {
 export class AmazonScraper {
   async search(query, destination) {
     const cfg = PLATFORMS.amazon;
-    const { html } = await fetchHtml(cfg.searchUrl(query));
+    const { html } = await fetchHtml(cfg.searchUrl(query), {
+      waitForSelector: '[data-component-type="s-search-result"]'
+    });
     const items = parseAmazonSearchResults(html);
     if (!items.length) {
+      // 无结果且页面异常短 → 大概率被反爬返回了壳页面；给出搜索链接供人工确认
+      if (html.length < 50000) {
+        return buildResult({
+          platform: 'Amazon', available: false, confidence: CONFIDENCE.UNKNOWN,
+          link: cfg.searchUrl(query), title: '（Amazon 反爬拦截，请点击链接人工确认）',
+          extra: { blocked: true, manual: true }
+        });
+      }
       return buildResult({ platform: 'Amazon', available: false, confidence: CONFIDENCE.UNKNOWN });
     }
 
