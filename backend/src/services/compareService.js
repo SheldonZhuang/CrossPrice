@@ -2,6 +2,7 @@ import { AUTO_SCRAPERS } from '../scrapers/index.js';
 import { buildFallbackResult } from '../scrapers/fallback.js';
 import { getFallbackPlatforms } from '../config/platforms.js';
 import { toUSD } from '../models/result.js';
+import { saveHistory } from '../storage/history.js';
 
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1小时
 
@@ -56,6 +57,7 @@ export class CompareService {
       global.memoryStore.priceCache.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
     }
     global.memoryStore.searchHistory.push({ query, destination, results, bestDeal, searchedAt: new Date() });
+    saveHistory(global.memoryStore.searchHistory); // DATA_DIR 未设置时为空操作
     return data;
   }
 }

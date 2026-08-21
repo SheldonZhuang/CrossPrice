@@ -16,10 +16,11 @@ ENV PUPPETEER_SKIP_DOWNLOAD=true \
 
 WORKDIR /app
 
-COPY package*.json ./
+# 构建上下文为仓库根（GitHub 自动部署），故路径带 backend/ 前缀
+COPY backend/package*.json ./
 RUN npm ci --omit=dev
 
-COPY src ./src
+COPY backend/src ./src
 
 EXPOSE 3000
 CMD ["node", "src/server.js"]

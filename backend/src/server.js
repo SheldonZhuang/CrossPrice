@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import compareRoutes from './routes/compare.js';
+import { loadHistory } from './storage/history.js';
 
 // 加载环境变量
 dotenv.config();
@@ -10,9 +11,9 @@ dotenv.config();
 // 创建 Express 应用
 const app = express();
 
-// 内存存储（替代 MongoDB）
+// 内存存储 + 可选 Volume 持久化（DATA_DIR 设置时从 /data 恢复历史）
 global.memoryStore = {
-  searchHistory: [],
+  searchHistory: loadHistory(),
   priceCache: new Map()
 };
 
