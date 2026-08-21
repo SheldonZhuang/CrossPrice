@@ -50,7 +50,11 @@ export class CompareService {
     const bestDeal = results.find(r => r.available && r.totalUSD != null) || null;
 
     const data = { results, bestDeal, destination, timestamp: new Date() };
-    global.memoryStore.priceCache.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
+    const hadError = autoResults.some(r => r.error);
+    // 含爬虫错误的结果不缓存，避免瞬时网络故障把平台"隐藏"一小时
+    if (!hadError) {
+      global.memoryStore.priceCache.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
+    }
     global.memoryStore.searchHistory.push({ query, destination, results, bestDeal, searchedAt: new Date() });
     return data;
   }
