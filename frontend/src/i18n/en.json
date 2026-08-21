@@ -17,37 +17,18 @@
     "total": "Total",
     "delivery": "Delivery",
     "bestDeal": "Best Deal",
-    "savings": "Savings",
     "viewProduct": "View Product",
-    "noResults": "No products found"
-  },
-  "auth": {
-    "login": "Login",
-    "register": "Register",
-    "logout": "Logout",
-    "email": "Email",
-    "password": "Password",
-    "username": "Username",
-    "loginButton": "Login",
-    "registerButton": "Register",
-    "noAccount": "Don't have an account?",
-    "hasAccount": "Already have an account?"
-  },
-  "history": {
-    "title": "Search History",
-    "empty": "No search history",
-    "delete": "Delete",
-    "searchedAt": "Searched at"
-  },
-  "settings": {
-    "title": "Settings",
-    "language": "Language",
-    "currency": "Currency",
-    "save": "Save"
+    "allFees": "All fees incl.",
+    "directShip": "Direct ship",
+    "toDoor": "To door",
+    "confidence": "Confidence",
+    "conf_exact": "Exact",
+    "conf_estimated": "Estimated",
+    "conf_unknown": "Unknown",
+    "manualCheck": "Price needs manual check",
+    "noResults": "No results, try another query"
   },
   "nav": {
-    "home": "Home",
-    "history": "History",
-    "settings": "Settings"
+    "home": "Home"
   }
 }

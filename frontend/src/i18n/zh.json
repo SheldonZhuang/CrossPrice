@@ -17,37 +17,18 @@
     "total": "总计",
     "delivery": "配送时间",
     "bestDeal": "最优选择",
-    "savings": "节省",
     "viewProduct": "查看商品",
-    "noResults": "未找到商品"
-  },
-  "auth": {
-    "login": "登录",
-    "register": "注册",
-    "logout": "退出",
-    "email": "邮箱",
-    "password": "密码",
-    "username": "用户名",
-    "loginButton": "登录",
-    "registerButton": "注册",
-    "noAccount": "还没有账号？",
-    "hasAccount": "已有账号？"
-  },
-  "history": {
-    "title": "搜索历史",
-    "empty": "暂无搜索历史",
-    "delete": "删除",
-    "searchedAt": "搜索时间"
-  },
-  "settings": {
-    "title": "设置",
-    "language": "语言",
-    "currency": "货币",
-    "save": "保存"
+    "allFees": "含所有费用",
+    "directShip": "直邮",
+    "toDoor": "送货上门",
+    "confidence": "置信度",
+    "conf_exact": "精确",
+    "conf_estimated": "估算",
+    "conf_unknown": "未知",
+    "manualCheck": "需人工确认价格",
+    "noResults": "未找到商品，请尝试其他关键词"
   },
   "nav": {
-    "home": "首页",
-    "history": "历史",
-    "settings": "设置"
+    "home": "首页"
   }
 }
