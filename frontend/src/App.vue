@@ -5,7 +5,7 @@
         <div class="flex justify-between h-16">
           <div class="flex items-center">
             <router-link to="/" class="text-2xl font-bold text-primary-600">
-              🛒 PriceCompare
+              🛒 CrossPrice
             </router-link>
           </div>
 

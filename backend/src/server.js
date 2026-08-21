@@ -45,7 +45,7 @@ app.use((req, res, next) => {
 app.get('/health', (req, res) => {
   res.json({
     success: true,
-    message: 'PriceCompare API 运行正常（内存模式）',
+    message: 'CrossPrice API 运行正常（内存模式）',
     timestamp: new Date(),
     storage: 'memory',
     stats: {
@@ -71,7 +71,7 @@ app.listen(PORT, () => {
   console.log(`
 ╔═══════════════════════════════════════════╗
 ║                                           ║
-║   🚀 PriceCompare API 已启动              ║
+║   🚀 CrossPrice API 已启动               ║
 ║                                           ║
 ║   📍 地址: http://localhost:${PORT}        ║
 ║   🌍 环境: ${process.env.NODE_ENV || 'development'}                    ║
