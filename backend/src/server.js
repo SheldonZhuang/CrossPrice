@@ -2,7 +2,6 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
-import authRoutes from './routes/auth.js';
 import compareRoutes from './routes/compare.js';
 
 // 加载环境变量
@@ -13,7 +12,6 @@ const app = express();
 
 // 内存存储（替代 MongoDB）
 global.memoryStore = {
-  users: [],
   searchHistory: [],
   priceCache: new Map()
 };
@@ -44,7 +42,6 @@ app.get('/health', (req, res) => {
     timestamp: new Date(),
     storage: 'memory',
     stats: {
-      users: global.memoryStore.users.length,
       history: global.memoryStore.searchHistory.length,
       cache: global.memoryStore.priceCache.size
     }
@@ -52,7 +49,6 @@ app.get('/health', (req, res) => {
 });
 
 // API 路由
-app.use('/api/auth', authRoutes);
 app.use('/api/compare', compareRoutes);
 
 // 404 处理

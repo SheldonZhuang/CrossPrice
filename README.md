@@ -1,241 +1,107 @@
-# PriceCompare - 全球比价工具
+# CrossPrice — 全球商品比价工具 / Global Price Comparison Tool
 
-一个基于 Vue 3 + Node.js + Puppeteer 的跨平台商品比价工具，支持 Amazon、Walmart、Costco 等海外电商平台。
+[中文](#中文) | [English](#english)
 
-## 功能特性
+---
 
-- ✅ 多平台比价（Amazon、Walmart、Costco、Sam's Club）
-- ✅ 用户认证系统（注册/登录）
-- ✅ 搜索历史保存
-- ✅ 多语言支持（中文/英文）
-- ✅ 响应式设计（手机/平板/电脑）
-- ✅ 价格缓存机制（减少爬取频率）
-- ✅ 智能运费计算（支持全球主要城市）
-- ✅ 实时货币转换
-- ✅ Puppeteer MCP 集成
+## 中文
 
-## 技术栈
+输入商品关键词 + 收货目的地，自动挖掘多平台供货商并比较**总费用**（商品价 + 运费 + 税费），标注是否包含所有费用、能否直邮送货上门，并给出最优购买链接。
 
-### 后端
-- Node.js 18+
-- Express
-- MongoDB + Mongoose
-- JWT 认证
-- Puppeteer (通过 MCP 工具)
+### 功能特性
 
-### 前端
-- Vue 3
-- Vite
-- Vue Router
-- Pinia (状态管理)
-- Vue I18n (国际化)
-- TailwindCSS
+- 🔍 **多平台比价**：iHerb、Amazon 全自动爬取；Walmart、Costco、Sam's Club、淘宝、天猫、京东、拼多多降级为搜索链接 + 人工确认
+- 💰 **总费用模型**：商品价 + 运费 + 税费，统一折算 USD 排序
+- 🎯 **三级置信度**：精确 / 估算 / 未知 —— 不假装所有数据都精确
+- 🌏 **直邮判断**：标注能否直邮目的地、能否送货上门（目的地全球可选）
+- 🛡️ **反爬降级**：平台拦截时自动降级为可点击搜索链接，不阻塞整体比价
+- 🌐 **中英双语**：界面语言一键切换
+- 📱 **响应式设计**：手机 / 平板 / 电脑自适应
 
-## 快速开始
+### 技术栈
 
-### 1. 安装依赖
+| 层 | 技术 |
+|---|---|
+| 前端 | Vue 3 + Vite + Pinia + Vue I18n + TailwindCSS |
+| 后端 | Node.js 18+ + Express |
+| 爬虫 | Puppeteer（无头 Chrome） |
+| 存储 | 内存缓存（1 小时 TTL），无数据库依赖 |
+
+### 快速开始
 
 ```bash
-# 后端
+# 1. 后端
 cd backend
 npm install
+npx puppeteer browsers install chrome   # 首次需安装 Chrome
+npm run dev                              # http://localhost:3000
 
-# 前端
+# 2. 前端（另开终端）
 cd frontend
 npm install
+npm run dev                              # http://localhost:5173
 ```
 
-### 2. 配置环境变量
+打开 http://localhost:5173，输入商品关键词（如 `Boiron Camilia 30 doses`）和目的地（如 `Hong Kong`），点击搜索。
 
-复制 `backend/.env.example` 为 `backend/.env`，并修改配置：
-
-```env
-PORT=3000
-MONGODB_URI=mongodb://localhost:27017/pricecompare
-JWT_SECRET=your-secret-key
-FRONTEND_URL=http://localhost:5173
-```
-
-### 3. 启动 MongoDB
+### 测试
 
 ```bash
-# 使用 Docker
-docker run -d -p 27017:27017 --name mongodb mongo:latest
-
-# 或使用本地安装的 MongoDB
-mongod
-```
-
-### 4. 启动开发服务器
-
-```bash
-# 后端（终端 1）
 cd backend
-npm run dev
-
-# 前端（终端 2）
-cd frontend
-npm run dev
+npm test                                     # 单元测试（HTML 快照，不依赖网络）
+node --test test/e2e/compare.e2e.test.js     # 端到端验收（真实爬取，约 60 秒）
 ```
 
-访问 http://localhost:5173 查看应用。
-
-## 项目结构
+### 架构
 
 ```
-PriceCompare/
-├── backend/                 # Node.js 后端
-│   ├── src/
-│   │   ├── config/         # 配置文件
-│   │   │   ├── database.js
-│   │   │   └── platforms.js    # 平台配置
-│   │   ├── models/         # 数据模型
-│   │   ├── scrapers/       # 爬虫模块
-│   │   │   ├── base.js
-│   │   │   ├── amazon.js
-│   │   │   ├── walmart.js
-│   │   │   ├── costco.js
-│   │   │   └── samsclub.js     # Sam's Club 爬虫
-│   │   ├── services/       # 业务逻辑
-│   │   │   ├── compareService.js
-│   │   │   ├── mcpService.js   # MCP 服务封装
-│   │   │   ├── currencyService.js  # 货币转换
-│   │   │   └── shippingService.js  # 运费计算
-│   │   ├── routes/         # API 路由
-│   │   ├── middleware/     # 中间件
-│   │   └── server.js       # 入口文件
-│   └── package.json
-│
-├── frontend/               # Vue 3 前端
-│   ├── src/
-│   │   ├── components/    # 组件
-│   │   ├── views/         # 页面
-│   │   ├── stores/        # Pinia stores
-│   │   ├── router/        # 路由配置
-│   │   ├── i18n/          # 国际化
-│   │   └── utils/         # 工具函数
-│   └── package.json
-│
-└── README.md
+backend/src/
+├── scrapers/          # 平台适配器
+│   ├── puppeteerBrowser.js   # 浏览器单例（故障自恢复）
+│   ├── amazon.js / iherb.js  # 全自动组（真实爬取）
+│   ├── fallback.js           # 降级组（搜索链接生成）
+│   └── index.js              # 注册表
+├── services/
+│   ├── compareService.js     # 并发调度 + 总费用计算 + 排序
+│   ├── currencyService.js    # 汇率（离线表优先）
+│   └── shippingService.js    # 运费估算
+├── models/result.js          # 统一结果模型 + 置信度
+├── config/platforms.js       # 平台清单（auto/fallback 分组）
+└── routes/compare.js         # API
 ```
 
-## API 接口
+### 免责声明
 
-### 认证
-- `POST /api/auth/register` - 用户注册
-- `POST /api/auth/login` - 用户登录
-- `GET /api/auth/me` - 获取当前用户
+本项目仅供个人学习与自用比价参考。爬取行为请遵守各平台服务条款与当地法律；价格与运费以各平台结账页实际显示为准。
 
-### 比价
-- `POST /api/compare` - 执行比价
-- `GET /api/compare/history` - 获取搜索历史
-- `DELETE /api/compare/history/:id` - 删除历史记录
+---
 
-## 重要说明
+## English
 
-### Puppeteer MCP 集成
+Enter a product keyword + destination, and CrossPrice discovers suppliers across platforms, compares **total cost** (price + shipping + tax), flags fee completeness and door-to-door delivery availability, and returns the best purchase link.
 
-项目已集成 Puppeteer MCP 工具，支持以下功能：
+### Features
 
-- `navigate()` - 页面导航
-- `evaluate()` - 执行 JavaScript
-- `click()` - 点击元素
-- `fill()` - 填充表单
-- `screenshot()` - 页面截图
+- 🔍 **Multi-platform**: iHerb & Amazon fully automated; Walmart, Costco, Sam's Club, Taobao, Tmall, JD, Pinduoduo degrade to search links for manual confirmation
+- 💰 **Total-cost model**: price + shipping + tax, normalized to USD for ranking
+- 🎯 **3-level confidence**: exact / estimated / unknown — no fake precision
+- 🌏 **Ship-to detection**: direct international shipping & door-to-door flags, any destination
+- 🛡️ **Graceful degradation**: bot-blocked platforms fall back to clickable search links
+- 🌐 **Bilingual UI** (zh/en), 📱 responsive design
 
-MCP 服务封装在 `backend/src/services/mcpService.js` 中，提供统一的接口。
-
-### 支持的平台
-
-| 平台 | 状态 | 国际运输 | 会员制 |
-|------|------|----------|--------|
-| Amazon | ✅ | 是 | 否 |
-| Walmart | ✅ | 部分 | 否 |
-| Costco | ✅ | 否 | 是 |
-| Sam's Club | ✅ | 否 | 是 |
-
-### 支持的收货地区
-
-- 🇺🇸 北美：美国、加拿大、墨西哥
-- 🇨🇳 亚洲：中国、香港、台湾、日本、韩国、新加坡等
-- 🇬🇧 欧洲：英国、德国、法国、意大利、西班牙等
-- 🇦🇺 大洋洲：澳大利亚、新西兰
-
-### 货币支持
-
-支持 10+ 种主要货币的实时转换：
-- USD（美元）、CNY（人民币）、EUR（欧元）
-- GBP（英镑）、JPY（日元）、HKD（港币）
-- AUD（澳元）、CAD（加元）、SGD（新加坡元）、KRW（韩元）
-
-### 反爬虫策略
-
-为了避免被封禁，建议：
-1. 使用代理 IP 池
-2. 添加随机延迟
-3. 使用真实的 User-Agent
-4. 限制请求频率
-
-### 法律合规
-
-- 遵守各平台的服务条款
-- 添加免责声明
-- 不要用于商业用途（除非获得授权）
-
-## 部署
-
-### 后端部署（云服务器）
+### Quick Start
 
 ```bash
-# 安装 PM2
-npm install -g pm2
-
-# 启动应用
-cd backend
-pm2 start src/server.js --name pricecompare-api
-
-# 设置开机自启
-pm2 startup
-pm2 save
+cd backend && npm install && npx puppeteer browsers install chrome && npm run dev
+cd frontend && npm install && npm run dev   # separate terminal
 ```
 
-### 前端部署（Vercel/Netlify）
+Open http://localhost:5173, search e.g. `Boiron Camilia 30 doses` → `Hong Kong`.
 
-```bash
-cd frontend
-npm run build
+### Disclaimer
 
-# 部署到 Vercel
-vercel --prod
+For personal, educational use. Respect each platform's Terms of Service and local laws; actual prices/shipping are as shown at checkout.
 
-# 或部署到 Netlify
-netlify deploy --prod
-```
+## License
 
-### MongoDB Atlas（云数据库）
-
-1. 注册 [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
-2. 创建免费集群
-3. 获取连接字符串
-4. 更新 `.env` 中的 `MONGODB_URI`
-
-## 开发计划
-
-- [x] 添加 Sam's Club 平台
-- [x] 实现货币转换服务
-- [x] 实现智能运费计算
-- [x] 集成 Puppeteer MCP
-- [ ] 添加价格趋势图表
-- [ ] 添加价格提醒功能
-- [ ] 支持商品收藏
-- [ ] 优化爬虫性能
-- [ ] 添加代理池支持
-- [ ] 移动端 App（React Native）
-
-## 许可证
-
-MIT License
-
-## 贡献
-
-欢迎提交 Issue 和 Pull Request！
+MIT

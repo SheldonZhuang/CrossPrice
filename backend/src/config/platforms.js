@@ -1,100 +1,54 @@
-/**
- * 平台配置文件
- * 管理所有支持的电商平台配置
- */
-
+// 平台分组：auto = 可无头爬取；fallback = 降级为搜索链接
 export const PLATFORMS = {
-  AMAZON: {
-    id: 'amazon',
-    name: 'Amazon',
-    displayName: 'Amazon',
-    baseUrl: 'https://www.amazon.com',
-    enabled: true,
-    supportedRegions: ['US', 'CA', 'GB', 'DE', 'FR', 'JP'],
-    currency: 'USD',
-    features: {
-      internationalShipping: true,
-      primeShipping: true,
-      giftWrapping: true
-    }
+  amazon: {
+    id: 'amazon', name: 'Amazon', displayName: 'Amazon',
+    baseUrl: 'https://www.amazon.com', searchUrl: (q) => `https://www.amazon.com/s?k=${encodeURIComponent(q)}`,
+    currency: 'USD', group: 'auto', shipsInternational: 'varies', deliveryToDoor: true
   },
-
-  WALMART: {
-    id: 'walmart',
-    name: 'Walmart',
-    displayName: 'Walmart',
-    baseUrl: 'https://www.walmart.com',
-    enabled: true,
-    supportedRegions: ['US', 'CA', 'MX'],
-    currency: 'USD',
-    features: {
-      internationalShipping: false,
-      freeShipping: true,
-      pickupInStore: true
-    }
+  iherb: {
+    id: 'iherb', name: 'iHerb', displayName: 'iHerb',
+    baseUrl: 'https://www.iherb.com', searchUrl: (q) => `https://www.iherb.com/search?kw=${encodeURIComponent(q)}`,
+    currency: 'USD', group: 'auto', shipsInternational: true, deliveryToDoor: true,
+    freeShipThresholdUSD: 30, // 满额免运费（香港）
+    flatShipUSD: 6 // 不足免运门槛时的估运费
   },
-
-  COSTCO: {
-    id: 'costco',
-    name: 'Costco',
-    displayName: 'Costco',
-    baseUrl: 'https://www.costco.com',
-    enabled: true,
-    supportedRegions: ['US', 'CA', 'MX', 'JP', 'KR', 'TW', 'AU'],
-    currency: 'USD',
-    features: {
-      internationalShipping: false,
-      membershipRequired: true,
-      bulkPricing: true
-    }
+  walmart: {
+    id: 'walmart', name: 'Walmart', displayName: 'Walmart',
+    baseUrl: 'https://www.walmart.com', searchUrl: (q) => `https://www.walmart.com/search?q=${encodeURIComponent(q)}`,
+    currency: 'USD', group: 'fallback', shipsInternational: false, deliveryToDoor: true
   },
-
-  SAMSCLUB: {
-    id: 'samsclub',
-    name: 'SamsClub',
-    displayName: "Sam's Club",
-    baseUrl: 'https://www.samsclub.com',
-    enabled: true,
-    supportedRegions: ['US', 'MX', 'BR'],
-    currency: 'USD',
-    features: {
-      internationalShipping: false,
-      membershipRequired: true,
-      bulkPricing: true,
-      freeShipping: true
-    }
+  costco: {
+    id: 'costco', name: 'Costco', displayName: 'Costco',
+    baseUrl: 'https://www.costco.com', searchUrl: (q) => `https://www.costco.com/CatalogSearch?dept=All&keyword=${encodeURIComponent(q)}`,
+    currency: 'USD', group: 'fallback', shipsInternational: false, deliveryToDoor: true
+  },
+  samsclub: {
+    id: 'samsclub', name: 'Sam\'s Club', displayName: "Sam's Club",
+    baseUrl: 'https://www.samsclub.com', searchUrl: (q) => `https://www.samsclub.com/s/${encodeURIComponent(q)}`,
+    currency: 'USD', group: 'fallback', shipsInternational: false, deliveryToDoor: true
+  },
+  taobao: {
+    id: 'taobao', name: 'Taobao', displayName: '淘宝',
+    baseUrl: 'https://s.taobao.com', searchUrl: (q) => `https://s.taobao.com/search?q=${encodeURIComponent(q)}`,
+    currency: 'CNY', group: 'fallback', shipsInternational: 'varies', deliveryToDoor: true
+  },
+  tmall: {
+    id: 'tmall', name: 'Tmall', displayName: '天猫',
+    baseUrl: 'https://list.tmall.com', searchUrl: (q) => `https://list.tmall.com/search_product.htm?q=${encodeURIComponent(q)}`,
+    currency: 'CNY', group: 'fallback', shipsInternational: 'varies', deliveryToDoor: true
+  },
+  jd: {
+    id: 'jd', name: 'JD', displayName: '京东',
+    baseUrl: 'https://search.jd.com', searchUrl: (q) => `https://search.jd.com/Search?keyword=${encodeURIComponent(q)}&enc=utf-8`,
+    currency: 'CNY', group: 'fallback', shipsInternational: 'varies', deliveryToDoor: true
+  },
+  pdd: {
+    id: 'pdd', name: 'Pinduoduo', displayName: '拼多多',
+    baseUrl: 'https://mobile.yangkeduo.com', searchUrl: (q) => `https://mobile.yangkeduo.com/search_result.html?search_key=${encodeURIComponent(q)}`,
+    currency: 'CNY', group: 'fallback', shipsInternational: false, deliveryToDoor: true
   }
 };
 
-/**
- * 获取所有启用的平台
- */
-export function getEnabledPlatforms() {
-  return Object.values(PLATFORMS).filter(p => p.enabled);
-}
-
-/**
- * 根据 ID 获取平台配置
- */
-export function getPlatformById(id) {
-  return Object.values(PLATFORMS).find(p => p.id === id);
-}
-
-/**
- * 检查平台是否支持指定地区
- */
-export function isPlatformSupportedInRegion(platformId, region) {
-  const platform = getPlatformById(platformId);
-  if (!platform) return false;
-
-  return platform.supportedRegions.includes(region);
-}
-
-/**
- * 获取支持指定地区的所有平台
- */
-export function getPlatformsByRegion(region) {
-  return Object.values(PLATFORMS).filter(p =>
-    p.enabled && p.supportedRegions.includes(region)
-  );
-}
+export function getAutoPlatforms() { return Object.values(PLATFORMS).filter(p => p.group === 'auto'); }
+export function getFallbackPlatforms() { return Object.values(PLATFORMS).filter(p => p.group === 'fallback'); }
+export function getPlatformById(id) { return PLATFORMS[id]; }

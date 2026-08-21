@@ -10,37 +10,12 @@
           </div>
 
           <div class="flex items-center space-x-4">
-            <router-link
-              v-if="isAuthenticated"
-              to="/history"
-              class="text-gray-700 hover:text-primary-600"
-            >
-              {{ t('nav.history') }}
-            </router-link>
-
-            <router-link
-              v-if="isAuthenticated"
-              to="/settings"
-              class="text-gray-700 hover:text-primary-600"
-            >
-              {{ t('nav.settings') }}
-            </router-link>
-
             <button
-              v-if="isAuthenticated"
-              @click="handleLogout"
-              class="text-gray-700 hover:text-primary-600"
+              @click="toggleLanguage"
+              class="text-gray-700 hover:text-primary-600 border border-gray-300 rounded-lg px-3 py-1"
             >
-              {{ t('auth.logout') }}
+              {{ locale === 'zh' ? 'EN' : '中文' }}
             </button>
-
-            <router-link
-              v-else
-              to="/login"
-              class="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700"
-            >
-              {{ t('auth.login') }}
-            </router-link>
           </div>
         </div>
       </div>
@@ -53,19 +28,12 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from './stores/auth';
 
-const { t } = useI18n();
-const router = useRouter();
-const authStore = useAuthStore();
+const { locale } = useI18n();
 
-const isAuthenticated = computed(() => authStore.isAuthenticated);
-
-const handleLogout = () => {
-  authStore.logout();
-  router.push('/login');
+const toggleLanguage = () => {
+  locale.value = locale.value === 'zh' ? 'en' : 'zh';
+  localStorage.setItem('language', locale.value);
 };
 </script>

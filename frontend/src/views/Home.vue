@@ -61,17 +61,14 @@
         </h2>
 
         <!-- 最优选择 -->
-        <div v-if="bestDeal && bestDeal.platform !== 'None'" class="bg-green-50 border-2 border-green-500 rounded-xl p-6 mb-6">
+        <div v-if="bestDeal" class="bg-green-50 border-2 border-green-500 rounded-xl p-6 mb-6">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-green-700 font-semibold text-lg mb-2">
                 🏆 {{ t('results.bestDeal') }}
               </p>
               <p class="text-2xl font-bold text-gray-800">
-                {{ bestDeal.platform }} - ${{ bestDeal.total.toFixed(2) }}
-              </p>
-              <p class="text-gray-600 mt-1">
-                {{ t('results.savings') }}: ${{ bestDeal.savings.toFixed(2) }}
+                {{ bestDeal.platform }} - {{ fmt(bestDeal.totalUSD) }} USD
               </p>
             </div>
             <a
@@ -99,12 +96,19 @@
                 <p class="text-gray-600 mb-3 line-clamp-2">
                   {{ result.productTitle }}
                 </p>
-                <div class="flex items-center space-x-4 text-sm text-gray-600">
-                  <span>{{ t('results.price') }}: ${{ result.price.toFixed(2) }}</span>
-                  <span>{{ t('results.shipping') }}: ${{ result.shipping.toFixed(2) }}</span>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
+                  <span>{{ t('results.price') }}: {{ fmt(result.price) }} {{ result.currency }}</span>
+                  <span>{{ t('results.shipping') }}: {{ fmt(result.shipping) }}</span>
                   <span class="font-semibold text-primary-600">
-                    {{ t('results.total') }}: ${{ result.total.toFixed(2) }}
+                    {{ t('results.total') }}: {{ fmt(result.totalUSD) }} USD
                   </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs mt-2 text-gray-500">
+                  <span>{{ t('results.allFees') }}: {{ result.allFeesIncluded ? '✓' : '✗' }}</span>
+                  <span>{{ t('results.directShip') }}: {{ badge(result.shipsToDest) }}</span>
+                  <span>{{ t('results.toDoor') }}: {{ badge(result.deliveryToDoor) }}</span>
+                  <span>{{ t('results.confidence') }}: {{ confLabel(result.confidence) }}</span>
+                  <span v-if="result.manual" class="text-amber-600">{{ t('results.manualCheck') }}</span>
                 </div>
               </div>
               <a
@@ -120,7 +124,7 @@
       </div>
 
       <!-- 无结果提示 -->
-      <div v-else-if="!loading && query && !error" class="bg-yellow-50 border border-yellow-500 rounded-xl p-6">
+      <div v-else-if="!loading && searched && !error" class="bg-yellow-50 border border-yellow-500 rounded-xl p-6">
         <div class="flex items-start">
           <div class="flex-shrink-0">
             <svg class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -129,18 +133,8 @@
           </div>
           <div class="ml-3">
             <h3 class="text-lg font-medium text-yellow-800">
-              未找到商品
+              {{ t('results.noResults') }}
             </h3>
-            <div class="mt-2 text-sm text-yellow-700">
-              <p>⚠️ 当前系统运行在模拟模式下，无法获取真实商品数据。</p>
-              <p class="mt-2">可能的原因：</p>
-              <ul class="list-disc list-inside mt-1 space-y-1">
-                <li>Puppeteer MCP 工具未启用</li>
-                <li>商品链接格式不正确</li>
-                <li>平台不支持该商品</li>
-              </ul>
-              <p class="mt-3 font-medium">💡 提示：要启用真实爬虫功能，需要在 Claude Code 环境中运行。</p>
-            </div>
           </div>
         </div>
       </div>
@@ -156,33 +150,31 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import { useCompareStore } from '../stores/compare';
-import { useAuthStore } from '../stores/auth';
 
 const { t } = useI18n();
-const router = useRouter();
 const compareStore = useCompareStore();
-const authStore = useAuthStore();
 
 const query = ref('');
 const destination = ref('Hong Kong');
+const searched = ref(false);
 
 const loading = computed(() => compareStore.loading);
 const results = computed(() => compareStore.results);
 const bestDeal = computed(() => compareStore.bestDeal);
 const error = computed(() => compareStore.error);
 
-const handleSearch = async () => {
-  if (!authStore.isAuthenticated) {
-    router.push('/login');
-    return;
-  }
+const fmt = (v) => (v == null ? '—' : Number(v).toFixed(2));
+const badge = (v) => (v === true ? '✓' : v === false ? '✗' : '?');
+const confLabel = (c) => (c ? t(`results.conf_${c}`) : '');
 
+const handleSearch = async () => {
   try {
     await compareStore.compare(query.value, destination.value);
   } catch (err) {
     console.error('搜索失败:', err);
+  } finally {
+    searched.value = true;
   }
 };
 </script>
