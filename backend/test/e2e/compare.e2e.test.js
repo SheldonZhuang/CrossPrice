@@ -32,3 +32,19 @@ test('E2E: Boiron Camilia 比价含 iHerb/Amazon 真实数据', { timeout: 12000
   t.diagnostic(`bestDeal: ${data.bestDeal.platform} $${data.bestDeal.totalUSD?.toFixed(2)} ${data.bestDeal.link}`);
   await closeBrowser();
 });
+
+// 回归：完整分享文本（含链接+邀请码广告）清洗后仍应命中核心商品
+test('E2E: 分享文本输入清洗后命中 Boiron Camilia', { timeout: 120000 }, async () => {
+  global.memoryStore = { searchHistory: [], priceCache: new Map() };
+  const svc = new CompareService();
+  const shareText = `分享一件商品給你: 【法國製】Boiron Camilia 嬰兒出牙舒緩劑 嬰兒口腔護理 緩解出牙痛 緩解牙齦疼痛  (獨立包裝30支) (1+M) * 新舊包裝隨機發貨 | HKTVmall https://www.hktvmall.com/p/H8203001_S_gm1394
+=======================================================================
+HKTVmall CASHBACK 篤篤賺 新客輸入邀請碼「9VK8TG」
+首單賺多$50 Mall Dollar 回贈 訂酒店再賺高達20% Mall Dollar 回贈
+即攞優惠>> https://shorturl.at/5AuWm`;
+
+  const data = await svc.compare(shareText, 'Hong Kong');
+  assert.ok(data.bestDeal, '分享文本应能命中 bestDeal');
+  assert.ok(/camilia/i.test(data.bestDeal.productTitle), `bestDeal 标题应含 Camilia，实际: ${data.bestDeal.productTitle}`);
+  await closeBrowser();
+});
